@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive_todo_app/cubits/todo/todo_cubit.dart';
 import 'package:hive_todo_app/model/todo.dart';
 import 'package:hive_todo_app/pages/add_edit_todo.dart';
-import 'package:hive_todo_app/providers/todo_provider.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 
 class DetailsTodo extends StatefulWidget {
   const DetailsTodo({required ToDo this.todo});
@@ -21,7 +21,7 @@ class _DetailsTodoState extends State<DetailsTodo> {
   }
 
   Widget build(BuildContext context) {
-    final provider = context.read<TodoListController>();
+    final cubit = context.read<TodoCubit>();
     @override
     final date = DateFormat.yMMMd('pl').format(widget.todo.createdDate);
     return Scaffold(
@@ -31,7 +31,7 @@ class _DetailsTodoState extends State<DetailsTodo> {
           IconButton(
             icon: Icon(Icons.delete),
             onPressed: () async {
-              await provider.deleteTodo(widget.todo);
+              await cubit.deleteTodo(widget.todo);
 
               Navigator.pop(context);
             },
@@ -76,7 +76,7 @@ class _DetailsTodoState extends State<DetailsTodo> {
                     setState(
                       () {
                         widget.todo.isChecked[index] = value!;
-                        provider.countProgress(
+                        cubit.countProgress(
                           widget.todo.isChecked,
                           widget.todo,
                         );

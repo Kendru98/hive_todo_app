@@ -1,14 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:hive_todo_app/api/localnotification_api.dart';
+import 'package:hive_todo_app/cubits/theme/theme_cubit.dart';
+import 'package:hive_todo_app/cubits/todo/todo_cubit.dart';
 import 'package:hive_todo_app/pages/details_todo.dart';
 import 'package:hive_todo_app/pages/add_edit_todo.dart';
-import 'package:hive_todo_app/providers/todo_provider.dart';
-import 'package:hive_todo_app/utils/dark_theme.dart';
 import 'package:hive_todo_app/utils/user_preferences.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -66,8 +66,7 @@ class _HomePageState extends State<HomePage> {
                   switchState;
                 });
 
-                final provider = context.read<ThemeProvider>();
-                provider.swapTheme();
+                context.read<ThemeCubit>().swapTheme();
               },
             ),
             Icon(
@@ -78,25 +77,27 @@ class _HomePageState extends State<HomePage> {
         ),
         elevation: 0,
       ),
-      body: Consumer<TodoListController>(
-        builder: (context, provider, child) {
-          final toDoProvider = provider.toDoList;
+      body: BlocBuilder<TodoCubit, TodoState>(
+        builder: (context, state) {
+          if (state is! TodoLoaded) return SizedBox.shrink();
+
+          final todos = state.todos;
 
           return ListView.builder(
-            itemCount: toDoProvider.length,
+            itemCount: todos.length,
             itemBuilder: (context, index) {
-              final providerIndex = toDoProvider[index];
+              final todo = todos[index];
               return Card(
                 child: ListTile(
                   title: Text(
-                    providerIndex.name,
+                    todo.name,
                     maxLines: 2,
                     style: Theme.of(context).textTheme.headline1,
                   ),
                   trailing: Text(
                     'Utworzony: \n' +
                         DateFormat.yMMMd('pl').format(
-                          providerIndex.createdDate,
+                          todo.createdDate,
                         ),
                     style: Theme.of(context).textTheme.headline2,
                   ),
@@ -107,13 +108,11 @@ class _HomePageState extends State<HomePage> {
                       animation: true,
                       lineHeight: 20,
                       animationDuration: 2000,
-                      percent: providerIndex.progress / 100,
+                      percent: todo.progress / 100,
                       center: Text(
-                          '${providerIndex.progress.toStringAsFixed(1)} %'),
+                          '${todo.progress.toStringAsFixed(1)} %'),
                       barRadius: Radius.circular(20),
-                      progressColor: checkProgress(
-                        providerIndex.progress,
-                      ),
+                      progressColor: checkProgress(todo.progress),
                     ),
                   ),
                   onTap: () {
@@ -121,7 +120,7 @@ class _HomePageState extends State<HomePage> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => DetailsTodo(
-                          todo: providerIndex,
+                          todo: todo,
                         ),
                       ),
                     );
