@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_todo_app/api/localnotification_api.dart';
+import 'package:hive_todo_app/cubits/todo/todo_cubit.dart';
 import 'package:hive_todo_app/model/todo.dart';
-import 'package:hive_todo_app/providers/todo_provider.dart';
-import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_datetime_picker/flutter_datetime_picker.dart';
 
@@ -29,7 +29,7 @@ class _AddEditTodoState extends State<AddEditTodo> {
       taskList = widget.toDo!.thingstodo;
     }
     FocusNode myFocusNode = FocusNode();
-    final provider = context.read<TodoListController>();
+    final cubit = context.read<TodoCubit>();
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -72,7 +72,7 @@ class _AddEditTodoState extends State<AddEditTodo> {
                       title: taskTitle.text,
                       body: 'Pamiętaj o swoich rzeczach do zrobienia!',
                       scheduleDate: reminderDate);
-                  provider.editToDo(
+                  cubit.editToDo(
                     widget.toDo!,
                     taskTitle.text,
                     widget.toDo!.thingstodo,
@@ -81,7 +81,7 @@ class _AddEditTodoState extends State<AddEditTodo> {
 
                   Navigator.of(context).popUntil((_) => count++ >= 2);
                 } else {
-                  provider.addTodo(
+                  cubit.addTodo(
                       taskTitle.text, taskList, setReminder, reminderDate);
                   if (setReminder) {
                     NotificationApi.showScheduledNotification(
